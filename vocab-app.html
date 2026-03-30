@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Vocab</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: #2e2e2e;
+    --accent: #c8f060;
+    --accent2: #60d4f0;
+    --text: #f0ede8;
+    --muted: #888;
+    --danger: #f06060;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ---- header ---- */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+  }
+
+  .word-count {
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: var(--surface);
+    padding: 4px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+  }
+
+  /* ---- tabs ---- */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 16px 24px 0;
+  }
+
+  .tab {
+    padding: 8px 20px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  /* ---- panels ---- */
+  .panel {
+    display: none;
+    padding: 24px;
+  }
+  .panel.active { display: block; }
+
+  /* ---- add form ---- */
+  .add-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .add-form h2 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .input-group {
+    flex: 1;
+    min-width: 140px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .input-group label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  input[type="text"], textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    padding: 10px 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .btn-add {
+    align-self: flex-start;
+    background: var(--accent);
+    color: #0f0f0f;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn-add:active { transform: scale(0.97); }
+  .btn-add:hover { opacity: 0.85; }
+
+  /* ---- word list ---- */
+  .word-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .word-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .word-info { flex: 1; }
+  .word-en {
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--accent2);
+  }
+  .word-ja {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .btn-del {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .btn-del:hover { color: var(--danger); border-color: var(--danger); }
+
+  .empty-msg {
+    text-align: center;
+    color: var(--muted);
+    padding: 48px 0;
+    font-size: 0.9rem;
+    line-height: 1.8;
+  }
+
+  /* ---- quiz panel ---- */
+  .quiz-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .btn-start {
+    background: var(--accent);
+    color: #0f0f0f;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-start:hover { opacity: 0.85; }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .quiz-progress {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* ---- flash card ---- */
+  .card-wrap {
+    perspective: 1000px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.2s;
+    padding: 32px 24px;
+    text-align: center;
+    user-select: none;
+  }
+
+  .card:hover {
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .card .card-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .card .card-word {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 6vw, 2.6rem);
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .card .card-meaning {
+    font-size: 1.05rem;
+    color: var(--accent2);
+    margin-top: 12px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card.revealed .card-meaning { opacity: 1; }
+  .card.revealed { border-color: var(--accent2); }
+
+  .card .tap-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 20px;
+    opacity: 0.6;
+  }
+
+  .quiz-nav {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-nav {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-nav:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .quiz-done {
+    text-align: center;
+    padding: 48px 0;
+  }
+
+  .quiz-done .big-emoji { font-size: 3rem; margin-bottom: 16px; }
+  .quiz-done p { color: var(--muted); font-size: 0.95rem; line-height: 1.8; }
+
+  .mode-toggle {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .mode-btn {
+    padding: 8px 16px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mode-btn.active { background: var(--surface2); color: var(--text); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>My Vocab ✦</h1>
+  <span class="word-count" id="countBadge">0 words</span>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('list')">単語リスト</button>
+  <button class="tab" onclick="switchTab('quiz')">フラッシュカード</button>
+</div>
+
+<!-- LIST PANEL -->
+<div class="panel active" id="panelList">
+  <div class="add-form">
+    <h2>単語を追加</h2>
+    <div class="input-row">
+      <div class="input-group">
+        <label>英語</label>
+        <input type="text" id="inputEn" placeholder="e.g. perseverance" />
+      </div>
+      <div class="input-group">
+        <label>意味（日本語）</label>
+        <input type="text" id="inputJa" placeholder="e.g. 忍耐、粘り強さ" />
+      </div>
+    </div>
+    <button class="btn-add" onclick="addWord()">追加する ＋</button>
+  </div>
+
+  <div class="word-list" id="wordList">
+    <div class="empty-msg">まだ単語がありません。<br>上のフォームから追加してみましょう！</div>
+  </div>
+</div>
+
+<!-- QUIZ PANEL -->
+<div class="panel" id="panelQuiz">
+  <div class="quiz-controls">
+    <button class="btn-start" onclick="startQuiz()">▶ シャッフルして始める</button>
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="modeEnJa" onclick="setMode('en-ja')">英→日</button>
+      <button class="mode-btn" id="modeJaEn" onclick="setMode('ja-en')">日→英</button>
+    </div>
+  </div>
+  <div id="quizArea">
+    <div class="empty-msg">「シャッフルして始める」を押すと<br>フラッシュカードが始まります！</div>
+  </div>
+</div>
+
+<script>
+  let words = JSON.parse(localStorage.getItem('myVocab') || '[]');
+  let quizDeck = [];
+  let quizIndex = 0;
+  let revealed = false;
+  let quizMode = 'en-ja'; // 'en-ja' or 'ja-en'
+
+  function save() {
+    localStorage.setItem('myVocab', JSON.stringify(words));
+  }
+
+  function updateCount() {
+    const el = document.getElementById('countBadge');
+    el.textContent = words.length + (words.length === 1 ? ' word' : ' words');
+  }
+
+  function renderList() {
+    const el = document.getElementById('wordList');
+    if (words.length === 0) {
+      el.innerHTML = '<div class="empty-msg">まだ単語がありません。<br>上のフォームから追加してみましょう！</div>';
+      return;
+    }
+    el.innerHTML = words.map((w, i) => `
+      <div class="word-item">
+        <div class="word-info">
+          <div class="word-en">${escHtml(w.en)}</div>
+          <div class="word-ja">${escHtml(w.ja)}</div>
+        </div>
+        <button class="btn-del" onclick="deleteWord(${i})" title="削除">✕</button>
+      </div>
+    `).join('');
+    updateCount();
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function addWord() {
+    const en = document.getElementById('inputEn').value.trim();
+    const ja = document.getElementById('inputJa').value.trim();
+    if (!en || !ja) { alert('英語と意味の両方を入力してください。'); return; }
+    words.unshift({ en, ja });
+    save();
+    renderList();
+    document.getElementById('inputEn').value = '';
+    document.getElementById('inputJa').value = '';
+    document.getElementById('inputEn').focus();
+  }
+
+  function deleteWord(i) {
+    if (!confirm(`「${words[i].en}」を削除しますか？`)) return;
+    words.splice(i, 1);
+    save();
+    renderList();
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0 && tab === 'list') || (i === 1 && tab === 'quiz'));
+    });
+    document.getElementById('panelList').classList.toggle('active', tab === 'list');
+    document.getElementById('panelQuiz').classList.toggle('active', tab === 'quiz');
+  }
+
+  function setMode(mode) {
+    quizMode = mode;
+    document.getElementById('modeEnJa').classList.toggle('active', mode === 'en-ja');
+    document.getElementById('modeJaEn').classList.toggle('active', mode === 'ja-en');
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startQuiz() {
+    if (words.length === 0) { alert('先に単語を追加してください！'); return; }
+    quizDeck = shuffle(words);
+    quizIndex = 0;
+    revealed = false;
+    renderCard();
+  }
+
+  function renderCard() {
+    const area = document.getElementById('quizArea');
+    if (quizIndex >= quizDeck.length) {
+      area.innerHTML = `
+        <div class="quiz-done">
+          <div class="big-emoji">🎉</div>
+          <p>全${quizDeck.length}枚 終了！<br>もう一度やるには「シャッフルして始める」を押してください。</p>
+        </div>`;
+      return;
+    }
+
+    const w = quizDeck[quizIndex];
+    const front = quizMode === 'en-ja' ? w.en : w.ja;
+    const back  = quizMode === 'en-ja' ? w.ja : w.en;
+    const frontLabel = quizMode === 'en-ja' ? '英語' : '日本語';
+    const backLabel  = quizMode === 'en-ja' ? '意味' : '英語';
+
+    area.innerHTML = `
+      <div class="quiz-progress">${quizIndex + 1} / ${quizDeck.length}</div>
+      <div class="card-wrap">
+        <div class="card" id="flashCard" onclick="revealCard()">
+          <div class="card-label">${frontLabel}</div>
+          <div class="card-word">${escHtml(front)}</div>
+          <div class="card-meaning">${escHtml(back)}</div>
+          <div class="tap-hint" id="tapHint">タップして意味を見る</div>
+        </div>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn-nav" onclick="prevCard()" ${quizIndex === 0 ? 'disabled' : ''}>← 前へ</button>
+        <button class="btn-nav" onclick="nextCard()">${quizIndex === quizDeck.length - 1 ? '終了 ✓' : '次へ →'}</button>
+      </div>
+    `;
+    revealed = false;
+  }
+
+  function revealCard() {
+    const card = document.getElementById('flashCard');
+    if (!card) return;
+    card.classList.toggle('revealed');
+    revealed = !revealed;
+    const hint = document.getElementById('tapHint');
+    if (hint) hint.style.display = revealed ? 'none' : 'block';
+  }
+
+  function nextCard() {
+    quizIndex++;
+    renderCard();
+  }
+
+  function prevCard() {
+    if (quizIndex > 0) { quizIndex--; renderCard(); }
+  }
+
+  // Enter key to add word
+  ['inputEn','inputJa'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') addWord();
+    });
+  });
+
+  // init
+  renderList();
+  updateCount();
+</script>
+</body>
+</html>
